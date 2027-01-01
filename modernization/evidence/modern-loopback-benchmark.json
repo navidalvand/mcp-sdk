@@ -1,0 +1,31 @@
+{
+  "scope": "synthetic same-process loopback HTTP; benchmark only; not production capacity",
+  "node": "v24.24.0",
+  "logical_cpus": 9,
+  "total_memory_bytes": 10451402752,
+  "warmup": 20,
+  "runs": [
+    {
+      "count": 200,
+      "concurrency": 1,
+      "elapsed_ms": 331.45709999999997,
+      "p50_ms": 1.4317320000000109,
+      "p95_ms": 2.5666610000000674,
+      "p99_ms": 5.392276000000038,
+      "requests_per_second": 603.3963369618573,
+      "rss_before_bytes": 120774656,
+      "rss_after_bytes": 142782464
+    },
+    {
+      "count": 200,
+      "concurrency": 8,
+      "elapsed_ms": 244.8786869999999,
+      "p50_ms": 6.310835999999881,
+      "p95_ms": 20.245091000000002,
+      "p99_ms": 22.56185000000005,
+      "requests_per_second": 816.730939103737,
+      "rss_before_bytes": 142782464,
+      "rss_after_bytes": 173453312
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+name: Validate modernization WIP
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'modernization/**'
+      - '.github/workflows/modernization.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-modernization:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: modernization
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm pack --ignore-scripts --dry-run
