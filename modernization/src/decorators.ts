@@ -1,8 +1,10 @@
 import 'reflect-metadata';
 import type { z } from 'zod';
+import type { ProgressContext } from './progress.js';
+import type { VerifiedPrincipal } from './authorization.js';
 import type { CallToolResult, GetPromptResult, ReadResourceResult, ServerContext } from '@modelcontextprotocol/server';
 
-export type HandlerContext = Readonly<{mcpReq:Readonly<Pick<ServerContext['mcpReq'],'id'|'method'|'signal'>>}>;
+export type HandlerContext = Readonly<{mcpReq:Readonly<Pick<ServerContext['mcpReq'],'id'|'method'|'signal'>>; progress:ProgressContext; principal?:VerifiedPrincipal}>;
 type Common = { name: string; description?: string; title?: string };
 export type ToolOptions<S extends z.ZodObject = z.ZodObject> = Common & { inputSchema: S };
 export type PromptOptions<S extends z.ZodObject = z.ZodObject> = Common & { argsSchema: S };
