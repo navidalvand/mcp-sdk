@@ -1,11 +1,11 @@
 // Explicit, deterministic composition of selected capabilities; no implicit exposure.
-import type { Entry, McpRegistry } from './registry.js';
+import { addResourcePattern,parseResourcePattern,type Entry, type McpRegistry } from './registry.js';
 export type CapabilityRegistry = Readonly<Pick<McpRegistry,'name'|'entries'>>;
 export type SubserverSelection = Readonly<{registry: CapabilityRegistry; include: readonly string[]}>;
 const idOf = (entry: Entry) => `${entry.operation.kind}:${entry.operation.options.name}`;
 export function composeRegistries(name: string, children: readonly SubserverSelection[]): CapabilityRegistry {
     if (!/^[a-zA-Z0-9._-]{1,128}$/.test(name)) throw new Error('Invalid registry name');
-    const childNames=new Set<string>(), ids=new Set<string>(), uris=new Set<string>();
+    const childNames=new Set<string>(), ids=new Set<string>(), patterns:ReturnType<typeof parseResourcePattern>[]=[];
     const entries: Entry[]=[];
     for (const {registry, include} of children) {
         if (registry.name===name || childNames.has(registry.name)) throw new Error('Duplicate or self-named subserver');
@@ -21,8 +21,7 @@ export function composeRegistries(name: string, children: readonly SubserverSele
             const entry=available.get(id);if(!entry)throw new Error('Unknown subserver capability');
             if(ids.has(id))throw new Error('Duplicate composed capability');ids.add(id);
             if(entry.operation.kind==='resource'){
-                const uri=entry.operation.options.uri;
-                if(uris.has(uri))throw new Error('Duplicate composed resource URI');uris.add(uri);
+                try{addResourcePattern(patterns,entry.operation.options);}catch(error){if(error instanceof Error && error.message==='Duplicate resource URI')throw new Error('Duplicate composed resource URI');throw error;}
             }
             entries.push(entry);
         }

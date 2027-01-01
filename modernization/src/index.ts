@@ -9,3 +9,6 @@ export * from './authorization.js';
 export * from './execution-limits.js';
 export * from './progress.js';
 export * from './protected-handler.js';
+export * from './jwt-verifier.js';
+export * from './observability.js';
+export * from './module.js';
