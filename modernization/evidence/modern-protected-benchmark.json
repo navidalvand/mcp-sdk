@@ -1,0 +1,23 @@
+{
+  "scope": "same-process protected Fetch, ES256 verification per request, synthetic 32 principals; no network or production capacity claim",
+  "node": "v24.24.0",
+  "logical_cpus": 9,
+  "total_memory_bytes": 10451402752,
+  "principals": 32,
+  "concurrency": 8,
+  "warmup": 32,
+  "successes": 640,
+  "failures": 0,
+  "elapsed_ms": 686.174183,
+  "p50_ms": 4.442803999999796,
+  "p95_ms": 14.39620600000012,
+  "p99_ms": 27.234917999999993,
+  "requests_per_second": 932.7077815750465,
+  "rss_before_bytes": 114122752,
+  "rss_after_bytes": 172404736,
+  "drained": {
+    "drained": true,
+    "remainingProviders": 0,
+    "remainingIngress": 0
+  }
+}

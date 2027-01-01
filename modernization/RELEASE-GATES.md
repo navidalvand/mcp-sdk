@@ -22,3 +22,21 @@ Prefer [official trusted publishing](https://docs.npmjs.com/trusted-publishers/)
 
 ## Differentiation hypotheses (not popularity claims)
 Official `@nestjs/mcp` and `@rekog/mcp-nest` already implement modern MCP/Nest primitives. PetaProc should earn adoption through verified v1 migration compatibility, deterministic named composition, explicit bounded/lifecycle-safe authorization integration, and privacy-preserving telemetry. Validate these in real developer integrations before claiming differentiation. Avoid copying competitors' assets, marketing claims, or implementation without license provenance.
+
+## Compatibility and OAuth discovery
+
+The default protected handler rejects legacy handshake and session IDs. `allowLegacyStateless: true` opts into the official stateless 2025 fallback, verified using the original pinned MCP TypeScript SDK 1.17.2 client, and requires authentication on every request. It does not create sessions, support legacy GET/SSE or DELETE, or imply compatibility with apps relying on stateful lifecycle. The separate `createLegacyCompatibilityHandler` is a low-level local/host-controlled adapter, not authenticated by itself. A stateful JSON fixture demonstrates feasibility of principal-bound leases; this does not establish a production streaming or distributed session transport. Keep the old dependency in the locked historical fixture only, not modern runtime dependencies.
+
+`createOAuthResourceMetadata` is optional static RFC 9728 metadata using official MCP helpers. When configured on the protected handler, its resource and issuer must match the verified policy; exact metadata route and standards Bearer challenges are tested. No discovery from user-supplied URLs, remote OAuth authorization server proxy or real issuer configuration is performed. Application operators supply verified issuer keys/rotation/revocation policy; short-lived pinned JWT verification is not a revocation service.
+
+Run the exact historical-client compatibility suite using the root recovery fixture:
+
+```sh
+# From repository root (the historical dependencies are test-only).
+npm ci --ignore-scripts --no-audit --no-fund
+cd modernization
+npm ci --ignore-scripts --no-audit --no-fund
+LEGACY_SDK_ROOT="$(cd .. && pwd)" npm run test:legacy-compat
+```
+
+The repository also contains `src/legacy-sessionful.ts` as an explicitly experimental, unexported JSON-only compatibility candidate. Its source may be reviewed but the package allowlist excludes its emitted files. It enforces one in-flight POST per session to avoid the reproduced duplicate-ID upstream response-map race, reauthenticates every request and pins exact principal/scopes/expiry. Explicit owner DELETE drains actual work; caller-driven reaper, global-only quotas, no GET/SSE/resume/distributed state and no production deployment. Do not export/ship before per-principal rate/session quotas, reaper ownership, broader interoperability, real network and independent release tests. The test-only source suite runs via `test:legacy-compat`; the original legacy SDK remains a separate locked dev fixture.

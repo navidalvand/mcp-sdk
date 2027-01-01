@@ -154,3 +154,9 @@ test('expired but active principal key is not evicted while late provider remain
   assert.equal(await consumed(await f.h.fetch(pingAs('bob'))),200);
  }finally{work.resolve();await c.close();await f.h.close();}
 });
+
+test('actual MCP transport mismatch redacts caller name and credential headers', {timeout:10000},async()=>{
+ const f=fixture();const c=new Client({name:'mismatch-test',version:'1'},{versionNegotiation:{mode:{pin:'2026-07-28'}}});let seen;
+ const t=new StreamableHTTPClientTransport(new URL(endpoint),{fetch:async(input,init)=>{const req=new Request(input,init);const headers=new Headers(req.headers);headers.set('Authorization','Bearer alice');headers.set('Cookie','SECRET_COOKIE');if(headers.get('mcp-method')==='tools/call')headers.set('mcp-name','SECRET_NAME');const r=await f.h.fetch(new Request(req,{headers}));if(headers.get('mcp-method')==='tools/call')seen={status:r.status,text:await r.clone().text()};return r;}});
+ try{await c.connect(t);await assert.rejects(c.callTool({name:'read',arguments:{}}));assert.ok(seen.status>=400);assert.ok(!seen.text.includes('SECRET_NAME')&&!seen.text.includes('SECRET_COOKIE')&&!seen.text.includes('Bearer alice'));assert.equal(JSON.parse(seen.text).error.message,'Invalid MCP request');}finally{await c.close();await f.h.close();}
+});

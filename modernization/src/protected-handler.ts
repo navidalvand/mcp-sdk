@@ -4,6 +4,8 @@ import { createMcpHandler,isJsonContentType } from '@modelcontextprotocol/server
 import { type AuthorizationPolicy,type VerifiedPrincipal } from './authorization.js';
 import type { CapabilityRegistry } from './composition.js';
 import type { Observability } from './observability.js';
+import type { createOAuthResourceMetadata } from './oauth-metadata.js';
+type OAuthMetadata = ReturnType<typeof createOAuthResourceMetadata>;
 import type { ExecutionLimiter } from './execution-limits.js';
 import { createServer } from './factory.js';
 const allowedMethods=new Set(['server/discover','ping','tools/list','tools/call','resources/list','resources/read','resources/templates/list','prompts/list','prompts/get','notifications/cancelled']);
@@ -147,9 +149,13 @@ function boundedResponse(response:Response,reservation:Reservation,maxBytes:numb
     });
     return new Response(stream,{status:response.status,statusText:response.statusText,headers:response.headers});
 }
-export function createProtectedHandler(options:Readonly<{policy:AuthorizationPolicy;registry:CapabilityRegistry;version:string;limiter:ExecutionLimiter;observability?:Observability;endpoint:string;allowedOrigins?:readonly string[]; maxBodyBytes?:number;maxConcurrentRequests?:number;authTimeoutMs?:number;requestTimeoutMs?:number;maxResponseBytes?:number;closeTimeoutMs?:number;maxConcurrentPerPrincipal?:number;maxRequestsPerPrincipal?:number;principalWindowMs?:number;maxTrackedPrincipals?:number}>){
+export function createProtectedHandler(options:Readonly<{policy:AuthorizationPolicy;registry:CapabilityRegistry;version:string;limiter:ExecutionLimiter;observability?:Observability;oauthMetadata?:OAuthMetadata;allowLegacyStateless?:boolean;endpoint:string;allowedOrigins?:readonly string[]; maxBodyBytes?:number;maxConcurrentRequests?:number;authTimeoutMs?:number;requestTimeoutMs?:number;maxResponseBytes?:number;closeTimeoutMs?:number;maxConcurrentPerPrincipal?:number;maxRequestsPerPrincipal?:number;principalWindowMs?:number;maxTrackedPrincipals?:number}>){
     const endpoint=new URL(options.endpoint);
     if(endpoint.protocol!=='https:'||endpoint.username||endpoint.password||endpoint.hash||endpoint.href!==options.endpoint)throw new TypeError('Canonical HTTPS endpoint required');
+    if(options.policy.audience!==endpoint.href)throw new TypeError('Authorization resource must match endpoint');
+    if(options.oauthMetadata&&(options.oauthMetadata.resource!==endpoint.href||options.oauthMetadata.issuer!==options.policy.issuer))throw new TypeError('OAuth metadata must match configured resource and issuer');
+    if(options.allowLegacyStateless!==undefined&&typeof options.allowLegacyStateless!=='boolean')throw new TypeError('Invalid legacy compatibility flag');
+    const methods=new Set(allowedMethods);if(options.allowLegacyStateless===true){methods.add('initialize');methods.add('notifications/initialized');}
     const maxBodyBytes=positive(options.maxBodyBytes??1024*1024),maxConcurrent=positive(options.maxConcurrentRequests??16),authTimeoutMs=positive(options.authTimeoutMs??5000);
     const requestTimeoutMs=positive(options.requestTimeoutMs??15000),maxResponseBytes=positive(options.maxResponseBytes??1024*1024),closeTimeoutMs=positive(options.closeTimeoutMs??5000);
     const quota=new PrincipalQuota(positive(options.maxConcurrentPerPrincipal??Math.min(4,maxConcurrent)),
@@ -162,16 +168,19 @@ export function createProtectedHandler(options:Readonly<{policy:AuthorizationPol
         const context=requestContext.getStore();if(!context)throw new Error('Authentication required');
         context.reservation.check();
         return createServer(trackedRegistry(options.registry,context.reservation),options.version,{auth:{policy:options.policy,principal:context.principal},limiter:options.limiter,observability:options.observability});
-    },{legacy:'reject',logger:{},maxRequestBodySize:maxBodyBytes,maxSubscriptions:8});
+    },{legacy:options.allowLegacyStateless===true?'stateless':'reject',logger:{},maxRequestBodySize:maxBodyBytes,maxSubscriptions:8});
     const active=new Set<Reservation>();let closing=false;
     function busy(){return new Response('Unavailable',{status:503,headers:{'Retry-After':'1'}});}
     let sdkClose:Promise<boolean>|undefined;
     return Object.freeze({
         async fetch(request:Request):Promise<Response>{
-            if(request.url!==endpoint.href)return new Response('Not found',{status:404});
+            if(closing)return busy();
             const host=request.headers.get('host');if(host&&host!==endpoint.host)return new Response('Forbidden',{status:403});
             const origin=request.headers.get('origin');if(origin&&!origins.has(origin))return new Response('Forbidden',{status:403});
+            const metadata=options.oauthMetadata?.handle(request);if(metadata)return metadata;
+            if(request.url!==endpoint.href)return new Response('Not found',{status:404});
             if(request.method!=='POST')return new Response('Method not allowed',{status:405});
+            if(request.headers.has('mcp-session-id'))return new Response('Session not supported',{status:404});
             if(closing||active.size>=maxConcurrent)return busy();
             let releasePrincipal:(()=>void)|undefined;
             const reservation=new Reservation(request.signal,requestTimeoutMs,()=>{
@@ -185,7 +194,7 @@ export function createProtectedHandler(options:Readonly<{policy:AuthorizationPol
                 let principal:VerifiedPrincipal|null;
                 try{principal=await reservation.race(reservation.track(()=>options.policy.authenticate(request.headers.get('authorization')).catch(()=>null)));}
                 finally{clearTimeout(authTimer);}
-                if(!principal)return new Response('Authentication required',{status:401,headers:{'WWW-Authenticate':'Bearer'}});
+                if(!principal)return options.oauthMetadata?.challenge(request.headers.has('authorization')?'invalid_token':'missing')??new Response('Authentication required',{status:401,headers:{'WWW-Authenticate':'Bearer','Cache-Control':'no-store'}});
                 reservation.check();
                 releasePrincipal=quota.admit(principal.key);
                 if(!releasePrincipal)return busy();
@@ -194,13 +203,23 @@ export function createProtectedHandler(options:Readonly<{policy:AuthorizationPol
                 const body=await boundedBody(request,reservation,maxBodyBytes);if(body.tooLarge)return new Response('Request too large',{status:413});
                 let parsed:unknown;try{parsed=JSON.parse(body.text);}catch{return new Response('Invalid request',{status:400});}
                 // Positive allowlist: subscription/event extension and batch routes are not qualified.
-                if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!('method' in parsed)||typeof parsed.method!=='string'||!allowedMethods.has(parsed.method))return new Response('Method not allowed',{status:405});
-                const claimedMethod=request.headers.get('mcp-method');if(claimedMethod&&(claimedMethod!==parsed.method||!allowedMethods.has(claimedMethod)))return new Response('Method not allowed',{status:405});
+                if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!('method' in parsed)||typeof parsed.method!=='string'||!methods.has(parsed.method))return new Response('Method not allowed',{status:405});
+                const claimedMethod=request.headers.get('mcp-method');if(claimedMethod&&(claimedMethod!==parsed.method||!methods.has(claimedMethod)))return new Response('Method not allowed',{status:405});
                 reservation.check();
                 // Body consumed; pass parsedBody and propagate an ingress-owned abort signal.
-                const forwarded=new Request(request.url,{method:request.method,headers:request.headers,signal:reservation.signal});
+                const protocolHeaders=new Headers();for(const name of ['accept','content-type','mcp-protocol-version','mcp-method','mcp-name']){const value=request.headers.get(name);if(value!==null)protocolHeaders.set(name,value);}
+                const forwarded=new Request(request.url,{method:request.method,headers:protocolHeaders,signal:reservation.signal});
                 const pending=reservation.track(async()=>{
-                    const response=await requestContext.run({principal,reservation},()=>handler.fetch(forwarded,{parsedBody:parsed}));
+                    let response=await requestContext.run({principal,reservation},()=>handler.fetch(forwarded,{parsedBody:parsed}));
+                    // The SDK's transport-level mismatch diagnostics may reflect raw
+                    // caller header/body values. Preserve status, but never echo them.
+                    // Valid JSON-RPC operation errors delivered under HTTP 200 remain
+                    // handled by the SDK and the scoped generic handler errors.
+                    if(response.status>=400){
+                        const status=response.status;
+                        if(response.body)await response.body.cancel().catch(()=>{});
+                        response=new Response(JSON.stringify({jsonrpc:'2.0',id:null,error:{code:-32600,message:'Invalid MCP request'}}),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+                    }
                     if(reservation.signal.aborted){
                         if(response.body)await response.body.cancel().catch(()=>{});
                         throw new IngressStop();

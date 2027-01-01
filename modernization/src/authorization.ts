@@ -69,6 +69,9 @@ export class AuthorizationPolicy {
         this.#operations = rules;
     }
 
+    get issuer(): string {return this.#issuer;}
+    get audience(): string {return this.#audience;}
+
     async authenticate(header: string | null | undefined): Promise<VerifiedPrincipal> {
         try {
             // SDK splits on space and may ignore trailing words; reject ambiguous

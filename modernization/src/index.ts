@@ -12,3 +12,5 @@ export * from './protected-handler.js';
 export * from './jwt-verifier.js';
 export * from './observability.js';
 export * from './module.js';
+export * from './oauth-metadata.js';
+export * from './legacy-compat.js';

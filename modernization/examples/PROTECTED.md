@@ -1,0 +1,16 @@
+# Protected modern Fetch integration (design + tested fixture, no live deployment)
+
+The automated `jwt-protected.test.mjs` fixture signs ephemeral local ES256 access tokens, then exercises the actual MCP client through the protected Fetch adapter. `oauth-protected.test.mjs` verifies discovery metadata and generic standards challenges. The test endpoints are reserved `.example` names, intercepted in-process; no actual network or provider account is used.
+
+## Composition of a protected handler
+
+1. Configure a **trusted** resource URL, authorization-server issuer and public verification keys out of band. Do not fetch any token-header key URL or trust unsigned JWT payloads. The strict `createJwtVerifier` profile requires `at+jwt`, RS256 or ES256, a pinned public JWKS, exact issuer and one audience, allowed `client_id`, verified sub, exp/iat/nbf and explicit scope. For providers with a different token profile, supply an independently verified `OAuthTokenVerifier` and enforce revocation/rotation policy upstream.
+2. Define explicit public capability metadata and operation scopes with `AuthorizationPolicy`. For example `tool:greet: ['read']`. No undeclared operation is authorized; denied capabilities are filtered from listings and rechecked immediately before invocation. Do not insert credentials, private tenant identifiers or storage URLs into the tool/resource/prompt metadata.
+3. Create a shared `ExecutionLimiter` with bounded concurrent work, deadline, shutdown wait, bytes/nodes/depth. The protected handler also enforces global ingress and per-principal limits; these are single-process. Noncooperative code still needs hard isolation at process/service level.
+4. Construct `createProtectedHandler({ policy, registry, version, limiter, endpoint, oauthMetadata, observability })`. Metadata is optional static RFC 9728 data with the exact same configured resource and issuer. If absent, generic Bearer authentication challenge is used. Use only explicit public scopes in metadata; no tenant-specific scope enumeration.
+5. The adapter exposes a Fetch function, not an actual listener. A production integration must provide its own independently reviewed TLS termination, canonical host/origin policy, real issuer/key provisioning/revocation, resource scaling and distributed rate policy. Do not expose the local-only HTTP helper as a public endpoint.
+6. Close the handler and inspect the actual drain state. A timeout does not silently release noncooperative provider/schema work; unresolved work reserves capacity. Deploying a new process or force termination is an operator decision, not a successful graceful shutdown.
+
+Optional `allowLegacyStateless:true` permits authenticated original 2025-era client requests with no legacy session IDs. It authenticates every request. It is not a full stateful SSE mode. The modern default is strict. The session registry prerequisite and isolated legacy sessionful candidate have separate qualification; do not activate a private candidate as a deployed route.
+
+The real framework authentication/transport wiring, protected network load, revocation and distributed fairness are still HOLD; the code and tests are for a WIP major version, not deployment instructions.

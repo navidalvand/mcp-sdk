@@ -15,3 +15,11 @@ npm run test:package
 ```
 
 The test suite includes real protected Fetch MCP exchanges with locally generated JWTs, request deadlines and result limits, scope isolation, bounded session prerequisites, progress/cancellation, local-only transports, explicit composition, typed decorators and resource routing. The [decorated NestJS example](examples/README.md) runs using actual stdio client/server. Telemetry is opt-in via injected OTel tracer/meter; it emits only fixed operation-kind/outcome metrics/spans with root context and no exporter configuration. See [RELEASE-GATES.md](RELEASE-GATES.md) for what is still unverified and npm admission. Never put secrets in public capability metadata (tool/prompt titles, descriptions, resource URIs or schema metadata).
+
+### Compatibility and OAuth
+
+The default remains modern-only. `allowLegacyStateless: true` on the protected Fetch adapter enables authenticated stateless legacy fallback; a real original SDK 1.17.2 client is tested against it. Legacy session IDs are rejected on that route. See [RELEASE-GATES.md](RELEASE-GATES.md) for the separate historical fixture command and limitations. Optional `createOAuthResourceMetadata` provides static RFC 9728 metadata and standard 401 challenges, enforcing the configured resource and issuer; it never discovers a caller-supplied identity provider.
+
+For an existing v1 consumer, see [MIGRATION.md](MIGRATION.md). Major-version API differences are deliberate and tested; the historical archive remains untouched.
+
+For authenticated integration boundaries, see [protected Fetch fixture guidance](examples/PROTECTED.md) and the [quality gate matrix](QUALITY-GATES.md). Production integration remains gated; no real provider or public listener is configured.

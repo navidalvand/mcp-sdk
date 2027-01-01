@@ -24,3 +24,5 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: npm run test:package
+      - run: npm ci --prefix .. --ignore-scripts --no-audit --no-fund
+      - run: LEGACY_SDK_ROOT="$(cd .. && pwd)" npm run test:legacy-compat
