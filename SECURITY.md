@@ -1,0 +1,2 @@
+# Security (draft)
+The recovered 1.0.0 is a historical artifact and is not qualified for new deployments. Use isolated synthetic fixtures only. Do not publish unpatched vulnerability details or logs containing secrets. A future release must verify authenticated access, authorization, protocol correctness, safe error responses, bounded resource lifecycle, dependency security and privacy. No validated public reporting channel exists yet; set one with the maintainer before launch.

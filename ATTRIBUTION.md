@@ -1,0 +1,3 @@
+# Original attribution and license provenance
+
+Original published package `@petaproc/mcp-sdk` 1.0.0 (September 16, 2025), author Joow, publisher navidalvand, declares MIT in both its archived package.json and README. The referenced original LICENSE file was not in the published tarball. The original copyright notice was not recovered; no specific original copyright holder or year beyond the public release date is asserted. Preserve the original material byte-for-byte, including original attribution. New reconstruction and modernization contributions are offered under MIT at Navid’s explicit direction; see LICENSE. No unpublished private backup source is included. Continue investigating the original notice and correct this record if recovered.

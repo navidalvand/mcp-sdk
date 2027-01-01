@@ -1,0 +1,279 @@
+{
+  "archive_bytes": 59368,
+  "sha1": "03fbb7493daf5ad73d563eabcb031dfc4ce1b8fc",
+  "sha512_base64": "F3UvV6eY9TSW40263XP7k4yslYwfRu94532uBjgSEN82H0bHIYHmiIFDc/v8PfRb30pB1c0JqKkso6afV2FxHg==",
+  "file_count": 36,
+  "unpacked_bytes": 214990,
+  "files": [
+    {
+      "path": "dist/index.js",
+      "bytes": 1388,
+      "sha256": "022cc9a538711f0370e4762d2c2cda453f9a0550a79ae1d6fbdbe8af23a4dfad"
+    },
+    {
+      "path": "dist/logging/mcp-logger.service.js",
+      "bytes": 5665,
+      "sha256": "d12f0a70a5d7b7b27ae5c1ff6482be1b45057489fa1f49e072f39dafb12dbc48"
+    },
+    {
+      "path": "dist/controllers/mcp.controller.js",
+      "bytes": 2638,
+      "sha256": "e42a889dd9a4f6260dc28824f80cbbf7a3c8dcc4bc0b73e894a53cfdb39d364a"
+    },
+    {
+      "path": "dist/core/mcp.ctx.js",
+      "bytes": 3526,
+      "sha256": "c98482f04210ffaaa88d0e9a7e1b67b95484ba1542ff375f7d2d4b2573c68b2b"
+    },
+    {
+      "path": "dist/decorators/mcp.decorators.js",
+      "bytes": 851,
+      "sha256": "3b2b3bd5bb0f5fa879484cab015d9797b3ba1d18bf302c5ed69ad7a52c0846ed"
+    },
+    {
+      "path": "dist/gateways/mcp.http-gateway.js",
+      "bytes": 4392,
+      "sha256": "0479e8c2c91702189b842aec6e906a39aa2cb09f7f0964d4ccb3ceeffa2eeaa6"
+    },
+    {
+      "path": "dist/modules/mcp.module.js",
+      "bytes": 2747,
+      "sha256": "4d12c2b14839cb355dd99609aa9687b9c5e71dd9985602cb219576c0fb6d3770"
+    },
+    {
+      "path": "dist/registries/mcp.registry.js",
+      "bytes": 2234,
+      "sha256": "dc2c10a31c2753d9b9566b4be6b00f28e078530225fdaf8026a18561f7800b03"
+    },
+    {
+      "path": "dist/scanners/mcp.scanner.js",
+      "bytes": 3299,
+      "sha256": "e0fdd96f3f44f26c55c99168e0af6ec613dcfe987fc9ee414c74ebbbcf694004"
+    },
+    {
+      "path": "dist/factories/mcp.server-factory.js",
+      "bytes": 7227,
+      "sha256": "74242f48b2001bff712e9f40130ec6e59b75c2867a3e13c5a4cff2b43563c9c8"
+    },
+    {
+      "path": "dist/types/mcp.types.js",
+      "bytes": 189,
+      "sha256": "b3d74522e7d8fdbe6bba2c09cd0946da29bbf003e01ca3e9b11653a5471828fe"
+    },
+    {
+      "path": "package.json",
+      "bytes": 948,
+      "sha256": "ab1acd77dbc9741bb49bb92f6f0a7117bca76ff7b1e578a78712a1c4a1d3c76a"
+    },
+    {
+      "path": "dist/index.js.map",
+      "bytes": 242,
+      "sha256": "8fdfeb3c830487e0896bbfadf58e619137d22c099922bc66ba572160025c8409"
+    },
+    {
+      "path": "dist/logging/mcp-logger.service.js.map",
+      "bytes": 5264,
+      "sha256": "220f07a96c6e4ebcd6e6f230ff75e9884941ecd2e0e8ab9a93aad01c664ee841"
+    },
+    {
+      "path": "dist/controllers/mcp.controller.js.map",
+      "bytes": 1004,
+      "sha256": "a125029f3477d6af999cd931c769805fe052e6a654fc702b97ed0bd2df35c71e"
+    },
+    {
+      "path": "dist/core/mcp.ctx.js.map",
+      "bytes": 3685,
+      "sha256": "563e18890f56efc5c2dcad70b9672eba703aedb7d1d18ade3daa4f708092e705"
+    },
+    {
+      "path": "dist/decorators/mcp.decorators.js.map",
+      "bytes": 874,
+      "sha256": "564d36cb4a91d8a5e0a0282bd33e3e0a1b257ac3e5ed4dc99a6dbd01c1bbb0a3"
+    },
+    {
+      "path": "dist/gateways/mcp.http-gateway.js.map",
+      "bytes": 3262,
+      "sha256": "2296f570283e6a31912d8ac456ee2694054a8b19573825eb28eaff4eaa555a55"
+    },
+    {
+      "path": "dist/modules/mcp.module.js.map",
+      "bytes": 1039,
+      "sha256": "85484fa37130db42fdd7ef041211a67c4d5867451b5b028595d816a461353e0e"
+    },
+    {
+      "path": "dist/registries/mcp.registry.js.map",
+      "bytes": 1815,
+      "sha256": "def0376b7538bba2721b7e05edd50635ca6d5eece12319635949f9f003d9485d"
+    },
+    {
+      "path": "dist/scanners/mcp.scanner.js.map",
+      "bytes": 2068,
+      "sha256": "7115793d780ebcf644bf72e32dc42f3fc855dd877640b7c1c85912435047bff2"
+    },
+    {
+      "path": "dist/factories/mcp.server-factory.js.map",
+      "bytes": 5894,
+      "sha256": "88a37b58addc08484006e27ef3664a4d69531329fb1e7df5e2df6a4ff9b32802"
+    },
+    {
+      "path": "dist/types/mcp.types.js.map",
+      "bytes": 163,
+      "sha256": "29783b4d78ea96fa540160d20589c9c375ed9ff1d4ed13de06af153fc862ecff"
+    },
+    {
+      "path": "README.md",
+      "bytes": 26460,
+      "sha256": "d68e1bc580d954ad65af8750f208fad0651fc66aa7716273dfa172eff2231a27"
+    },
+    {
+      "path": "dist/index.d.ts",
+      "bytes": 418,
+      "sha256": "48e0065b8f7478b1cb644ee9285e388630be0eb2d081c77bd42d855edb370379"
+    },
+    {
+      "path": "dist/logging/mcp-logger.service.d.ts",
+      "bytes": 1383,
+      "sha256": "e75b55d8927e4d89c09c79d16ada12ca4f4be26ff016f7e96d237f2f445df649"
+    },
+    {
+      "path": "dist/controllers/mcp.controller.d.ts",
+      "bytes": 384,
+      "sha256": "0234ed5e2b7779bdba6a9f3f0e59967bcdeb90f380d58768653dfdc4ef2d7fd6"
+    },
+    {
+      "path": "dist/core/mcp.ctx.d.ts",
+      "bytes": 2500,
+      "sha256": "2deb5f388bbce58e838bd34ee85bfa1bb0a90e2c29798067ee733f042d57cfa9"
+    },
+    {
+      "path": "dist/decorators/mcp.decorators.d.ts",
+      "bytes": 717,
+      "sha256": "10a9d0d87d9aee716ff47aa333fbdf523f43818f7798ce958a445c320c891888"
+    },
+    {
+      "path": "dist/gateways/mcp.http-gateway.d.ts",
+      "bytes": 508,
+      "sha256": "f8c797cd2cbdba9883de3717bc388546afadc0c6a8d60d20396d3c73a5ca1459"
+    },
+    {
+      "path": "dist/modules/mcp.module.d.ts",
+      "bytes": 384,
+      "sha256": "6246dc01e424bf6c2ac4a44d487ec2c823dc17057dee1c15ab5f53684f6f4fa4"
+    },
+    {
+      "path": "dist/registries/mcp.registry.d.ts",
+      "bytes": 1055,
+      "sha256": "b520c49b4a14a83df1d4ced6f691769cbea74c2cf1c9bfd0c9797e8e7634a150"
+    },
+    {
+      "path": "dist/scanners/mcp.scanner.d.ts",
+      "bytes": 499,
+      "sha256": "3928bfc55d2a82b8b484fe64e845add74b6e2c4d0e217316c9ece08bd9e3ee89"
+    },
+    {
+      "path": "dist/factories/mcp.server-factory.d.ts",
+      "bytes": 524,
+      "sha256": "c52c205410618460027d06b7c3d22555b09a3368bc8cdf0c3a0318d8eab8798b"
+    },
+    {
+      "path": "dist/types/mcp.types.d.ts",
+      "bytes": 847,
+      "sha256": "e77586ffb975384da774788420f7f82535be5032417ed3ffbacc9e7037b41114"
+    },
+    {
+      "path": "dist/tsconfig.tsbuildinfo",
+      "bytes": 118897,
+      "sha256": "cb58626b150ca858cc0bf287352350ea56777924af32abd09f20fbc8e8c0bfce"
+    }
+  ],
+  "source_maps": [
+    {
+      "map": "dist/index.js.map",
+      "sources": [
+        "../index.ts"
+      ],
+      "sourcesContent_present": false,
+      "sourcesContent_count": 0
+    },
+    {
+      "map": "dist/logging/mcp-logger.service.js.map",
+      "sources": [
+        "../../logging/mcp-logger.service.ts"
+      ],
+      "sourcesContent_present": false,
+      "sourcesContent_count": 0
+    },
+    {
+      "map": "dist/controllers/mcp.controller.js.map",
+      "sources": [
+        "../../controllers/mcp.controller.ts"
+      ],
+      "sourcesContent_present": false,
+      "sourcesContent_count": 0
+    },
+    {
+      "map": "dist/core/mcp.ctx.js.map",
+      "sources": [
+        "../../core/mcp.ctx.ts"
+      ],
+      "sourcesContent_present": false,
+      "sourcesContent_count": 0
+    },
+    {
+      "map": "dist/decorators/mcp.decorators.js.map",
+      "sources": [
+        "../../decorators/mcp.decorators.ts"
+      ],
+      "sourcesContent_present": false,
+      "sourcesContent_count": 0
+    },
+    {
+      "map": "dist/gateways/mcp.http-gateway.js.map",
+      "sources": [
+        "../../gateways/mcp.http-gateway.ts"
+      ],
+      "sourcesContent_present": false,
+      "sourcesContent_count": 0
+    },
+    {
+      "map": "dist/modules/mcp.module.js.map",
+      "sources": [
+        "../../modules/mcp.module.ts"
+      ],
+      "sourcesContent_present": false,
+      "sourcesContent_count": 0
+    },
+    {
+      "map": "dist/registries/mcp.registry.js.map",
+      "sources": [
+        "../../registries/mcp.registry.ts"
+      ],
+      "sourcesContent_present": false,
+      "sourcesContent_count": 0
+    },
+    {
+      "map": "dist/scanners/mcp.scanner.js.map",
+      "sources": [
+        "../../scanners/mcp.scanner.ts"
+      ],
+      "sourcesContent_present": false,
+      "sourcesContent_count": 0
+    },
+    {
+      "map": "dist/factories/mcp.server-factory.js.map",
+      "sources": [
+        "../../factories/mcp.server-factory.ts"
+      ],
+      "sourcesContent_present": false,
+      "sourcesContent_count": 0
+    },
+    {
+      "map": "dist/types/mcp.types.js.map",
+      "sources": [
+        "../../types/mcp.types.ts"
+      ],
+      "sourcesContent_present": false,
+      "sourcesContent_count": 0
+    }
+  ]
+}
